@@ -3,7 +3,8 @@
 A small REST API written in Rust, packaged with Docker and wired into a full observability stack (Prometheus, Grafana, Graylog and Zabbix). It was built as a university project (RTU MIREA, group ИКБО-10-23) and serves two purposes:
 
 - a CRUD service for **users**, **items** and **categories** backed by PostgreSQL;
-- a hands-on playground for **metrics, centralized logging and monitoring** of a containerized service.
+- a hands-on playground for **metrics, centralized logging and monitoring** of a containerized service;
+- a sandbox for **load testing** the API with [Goose](https://github.com/tag1consulting/goose).
 
 The service also serves the MIREA coat of arms as a static image.
 
@@ -17,6 +18,7 @@ The service also serves the MIREA coat of arms as a static image.
 | Metrics | `axum-prometheus`, scraped by Prometheus, visualized in Grafana |
 | Logging | `tracing` + `tracing-gelf`, shipped to Graylog over GELF/UDP |
 | Monitoring | Zabbix (server, web UI, agent) |
+| Load testing | [Goose](https://github.com/tag1consulting/goose) 0.19 (separate `loadtest` crate) |
 | Packaging | Multi-stage Dockerfile (Alpine/musl build, `scratch` runtime), Docker Compose |
 
 ## Architecture
@@ -169,6 +171,30 @@ The Compose file starts every tool, but a few steps are done once in each web UI
 1. Open http://localhost:8081 and log in.
 2. Add a host for the agent: **Data collection > Hosts > Create host**, host name `zabbix-agent`, agent interface DNS name `zabbix-agent`, port `10050`.
 
+## Load testing
+
+The `loadtest/` directory is a separate Rust crate built on [Goose](https://github.com/tag1consulting/goose), a load-testing framework for Rust (similar in spirit to Locust for Python). Test scenarios are plain Rust code that compiles into a standalone load-testing binary. It is not part of the application image.
+
+Start the application first, then run the test from the `loadtest` directory:
+
+```bash
+docker compose up -d --build
+cd loadtest
+cargo run --release -- --host http://localhost:8000 -u 10 -r 2 -t 30s --report-file report.html
+```
+
+| Flag | Meaning |
+| --- | --- |
+| `--host` | Base URL of the service under test |
+| `-u` | Number of simulated users |
+| `-r` | How many users are started per second |
+| `-t` | How long the test runs, for example `30s` or `5m` |
+| `--report-file` | Writes an HTML report (`loadtest/report.html`, ignored by Git) |
+
+Always use `--release` for real runs: a debug build is slow and skews the results. Run `cargo run --release -- --help` to see every option.
+
+The current scenario, `LoadtestTransactions`, is a minimal starting point: a single transaction (`loadtest_index`) that sends `GET /`. Extend `loadtest/src/main.rs` with transactions for the real endpoints, such as `/users`, `/items` and `/categories`, to get meaningful numbers. While a test runs, watch the request metrics in Prometheus and Grafana to see how the service behaves under load.
+
 ## Project structure
 
 ```txt
@@ -177,6 +203,11 @@ The Compose file starts every tool, but a few steps are done once in each web UI
 ├── Dockerfile              # Multi-stage build: Alpine builder -> scratch runtime
 ├── docker-compose.yml      # App + PostgreSQL + Adminer + Prometheus + Grafana + Graylog + Zabbix
 ├── prometheus.yml          # Scrape configuration (1 s interval)
+├── README.md
+├── images/                 # Architecture and data model diagrams
+├── loadtest/               # Goose load tests (separate crate)
+│   ├── Cargo.toml
+│   └── src/main.rs         # Scenarios and transactions
 └── src/
     ├── main.rs             # Startup: Graylog logger, DB pool, router, server on :8080
     ├── state.rs            # Shared application state (DB pool)
