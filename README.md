@@ -109,6 +109,7 @@ Request and response bodies are JSON. IDs are integers.
 
 | Method | Path | Description |
 | --- | --- | --- |
+| GET | `/` | Returns welcoming sentence, proves that the backend is still working |
 | GET | `/metrics` | Prometheus metrics (request counts, latencies, and so on) |
 | GET | `/logs/export` | Downloads the logs stored in Graylog as `graylog_logs.csv` |
 | GET | `/mirea-gerb` | The static coat-of-arms image |
