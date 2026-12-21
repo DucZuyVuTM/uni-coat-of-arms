@@ -6,7 +6,7 @@ pub mod users;
 use axum::{routing::get, Router};
 use axum_prometheus::PrometheusMetricLayer;
 use std::sync::Arc;
-use tower_http::services::ServeDir;
+use tower_http::services::ServeFile;
 
 use crate::state::AppState;
 
@@ -19,7 +19,7 @@ pub fn create_router(state: Arc<AppState>) -> Router {
         .nest("/items", items::router())
         .nest("/logs", logs::router())
         .nest("/users", users::router())
-        .nest_service("/mirea_gerb", ServeDir::new("static"))
+        .route_service("/mirea-gerb", ServeFile::new("static/MIREA_Gerb_Colour.png"))
         .route("/metrics", get(|| async move { metric_handle.render() }))
         .layer(prometheus_layer)
         .with_state(state)
