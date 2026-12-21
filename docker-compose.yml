@@ -122,7 +122,7 @@ services:
       - monitoring_net
 
   zabbix-server:
-    image: zabbix/zabbix-server-pgsql:alpine-latest
+    image: zabbix/zabbix-server-pgsql:alpine-8.0.0
     container_name: zabbix_server
     environment:
       - DB_SERVER_HOST=zabbix-db
@@ -135,7 +135,7 @@ services:
       - monitoring_net
 
   zabbix-web:
-    image: zabbix/zabbix-web-nginx-pgsql:alpine-latest
+    image: zabbix/zabbix-web-nginx-pgsql:alpine-8.0.0
     container_name: zabbix_web
     environment:
       - ZBX_SERVER_HOST=zabbix-server
@@ -151,7 +151,7 @@ services:
       - monitoring_net
 
   zabbix-agent:
-    image: zabbix/zabbix-agent:alpine-latest
+    image: zabbix/zabbix-agent:alpine-8.0.0
     container_name: zabbix_agent
     environment:
       - ZBX_SERVER_HOST=zabbix-server
