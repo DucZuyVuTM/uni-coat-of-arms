@@ -15,7 +15,7 @@ services:
 
   # 2. PostgreSQL Database
   postgres:
-    image: postgres:16
+    image: postgres:16-alpine
     container_name: postgres_db
     environment:
       - POSTGRES_USER=user
@@ -35,7 +35,7 @@ services:
 
   # 3. Adminer (Interface for Database Management)
   adminer:
-    image: adminer:latest
+    image: adminer:6.3.2
     container_name: adminer
     ports:
       - "8080:8080"
@@ -46,7 +46,7 @@ services:
 
   # 4. Prometheus (Metrics Collector)
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v2.47.0
     container_name: prometheus
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml
@@ -58,7 +58,7 @@ services:
 
   # 5. Grafana (Data Visualization)
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:10.1.0
     container_name: grafana
     ports:
       - "3000:3000"
@@ -112,7 +112,7 @@ services:
 
   # 7. --- Zabbix Stack: DB, Server, Web, Agent ---
   zabbix-db:
-    image: postgres:16
+    image: postgres:16-alpine
     container_name: zabbix_db
     environment:
       - POSTGRES_USER=zabbix
